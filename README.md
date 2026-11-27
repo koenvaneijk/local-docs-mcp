@@ -1,4 +1,4 @@
-# Local Docs MCP v0.4.1
+# Local Docs MCP v0.4.2
 
 Fast, local, **multi-folder document search** for Windows using SQLite FTS5, PDF OCR (Tesseract), a tray app, and a standalone MCP server for Local Chat.
 
@@ -82,7 +82,7 @@ Invoke-WebRequest 'https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.t
 & 'C:\Program Files\Tesseract-OCR\tesseract.exe' --list-langs
 ```
 
-Low-text PDF pages are rendered and OCR'd locally. Set `TESSERACT_CMD` if installed elsewhere; disable with `index --no-ocr`; other languages via `--ocr-languages nld+eng+fra`. Changing OCR settings re-extracts PDFs once. Images inside DOCX/XLSX and legacy `.doc`/`.xls` are not OCR'd.
+Low-text PDF pages are rendered and OCR'd locally. Set `TESSERACT_CMD` if installed elsewhere; disable with `index --no-ocr`; other languages via `--ocr-languages nld+eng+fra`. Changing OCR settings re-extracts PDFs once. Images inside DOCX/XLSX and legacy `.doc`/`.xls` are not OCR'd. Tesseract is launched with `CREATE_NO_WINDOW` on Windows, so the background tray sync never flashes a black console window.
 
 ## Upgrading
 
