@@ -10,6 +10,7 @@ from pathlib import Path
 
 LOG = logging.getLogger(__name__)
 EXTENSIONS = {".pdf", ".docx", ".xlsx", ".xlsm", ".txt", ".md", ".csv"}
+
 MAX_FILE_BYTES = 100 * 1024 * 1024
 MAX_CHARS = 2_000_000
 # Short page headers / an OCR layer consisting of only a page number should not
@@ -18,6 +19,16 @@ MIN_PAGE_TEXT_CHARS = 80
 OCR_DPI = 200
 OCR_PAGE_TIMEOUT_SECONDS = 90
 PDF_EXTRACT_PROFILE_VERSION = "pymupdf-ocr-1"
+
+# tesseract.exe is a console application: launched from a background tray
+# process it briefly flashes a black console window unless the child is
+# created with CREATE_NO_WINDOW (Windows-only flag).
+_NO_WINDOW_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+
+
+def _run_tesseract(cmd: list[str], **kwargs):
+    kwargs["creationflags"] = _NO_WINDOW_FLAGS
+    return subprocess.run(cmd, **kwargs)
 
 
 def pdf_profile(*, ocr: bool = True, languages: str = "nld+eng") -> str:
@@ -56,7 +67,7 @@ def tesseract_languages(executable: str | None = None) -> set[str]:
     if not executable:
         return set()
     try:
-        proc = subprocess.run([executable, "--list-langs"], capture_output=True,
+        proc = _run_tesseract([executable, "--list-langs"], capture_output=True,
                               text=True, errors="replace", timeout=15)
     except (OSError, subprocess.TimeoutExpired):
         return set()
@@ -91,7 +102,7 @@ def _ocr_page(page, *, executable: str, languages: str) -> str:
     png = pix.tobytes("png")
     del pix
     try:
-        proc = subprocess.run([executable, "stdin", "stdout", "-l", languages], input=png,
+        proc = _run_tesseract([executable, "stdin", "stdout", "-l", languages], input=png,
                               capture_output=True, timeout=OCR_PAGE_TIMEOUT_SECONDS)
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(f"Tesseract OCR timed out after {OCR_PAGE_TIMEOUT_SECONDS}s") from exc
