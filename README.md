@@ -1,6 +1,6 @@
 # Local Docs MCP v0.4.0
 
-Fast, local, **multi-folder document search** for Windows using SQLite FTS5, PDF OCR (Tesseract), a tray app, and a standalone MCP server for Goose Desktop.
+Fast, local, **multi-folder document search** for Windows using SQLite FTS5, PDF OCR (Tesseract), a tray app, and a standalone MCP server for Local Chat.
 
 Supports **PDF, DOCX, XLSX/XLSM, TXT, Markdown, CSV** (scanned PDFs get `nld+eng` OCR). No cloud services — Dropbox is only an autodetected default folder. Index any local folder(s) into one database. Separate from `outlook-classic-mcp`; does not touch Outlook mail.
 
@@ -9,7 +9,7 @@ Supports **PDF, DOCX, XLSX/XLSM, TXT, Markdown, CSV** (scanned PDFs get `nld+eng
 - Windows 10/11, Python 3.11+ with `pip`, `venv`, `tkinter` (3.12/3.13 recommended)
 - Files must be locally accessible (cloud *online-only* placeholders need downloading first)
 - Optional: [Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki) with `nld` + `eng` for scanned PDFs
-- Optional: Goose Desktop for MCP chat search
+- Optional: Local Chat for MCP chat search
 
 ## Installation
 
@@ -43,7 +43,7 @@ DB location: `%LOCALAPPDATA%\local-docs-mcp\index.sqlite` (override with `LOCAL_
 .\.venv\Scripts\pythonw.exe -m local_docs_mcp.tray
 ```
 
-Tray icon → **Search documents…**; double-click a result to open it, or **Show in Explorer**. Enable **Start with Windows** if desired. Syncs after each scan and ~every 15 minutes; works without Goose. Offline roots keep their indexed rows while others sync. If launch fails, run `python.exe -m local_docs_mcp.tray` in a terminal (log: `tray.log` beside the DB).
+Tray icon → **Search documents…**; double-click a result to open it, or **Show in Explorer**. Enable **Start with Windows** if desired. Syncs after each scan and ~every 15 minutes; works without Local Chat. Offline roots keep their indexed rows while others sync. If launch fails, run `python.exe -m local_docs_mcp.tray` in a terminal (log: `tray.log` beside the DB).
 
 **Do not run `watch` while the tray is running.** Console-only sync instead:
 
@@ -51,9 +51,17 @@ Tray icon → **Search documents…**; double-click a result to open it, or **Sh
 .\.venv\Scripts\python.exe -m local_docs_mcp.cli watch --interval 900
 ```
 
-## Goose Desktop
+## Local Chat
 
-Extensions → Add custom extension → **Standard IO**: Name `Local Docs Search`, Command your venv `python.exe`, Arguments `-m local_docs_mcp.server`.
+[Local Chat](https://github.com/koenvaneijk/local-chat) is a local chat client that spawns `stdio` MCP servers in the background.
+
+1. Open Local Chat → ⚙ **Settings** → **MCP Servers** tab → **+ Add Server**.
+2. Fill in:
+   - **ID:** `local-docs` (short slug; in the model's view tools appear as `local-docs__search_documents`, `local-docs__read_document`, …)
+   - **Display Name:** `Local Docs Search`
+   - **Command:** `<path to venv>\.venv\Scripts\python.exe`
+   - **Arguments:** `-m local_docs_mcp.server`
+3. Click **Save & Apply** — the MCP connects immediately (no extension restart) and the tools are auto-discovered.
 
 Tools: `search_documents`, `read_document`, `open_document` (only on explicit request), `index_status`.
 
@@ -82,7 +90,7 @@ Low-text PDF pages are rendered and OCR'd locally. Set `TESSERACT_CMD` if instal
 2. Move your old `index.sqlite` to `%LOCALAPPDATA%\local-docs-mcp\`.
 3. Extract, create/use the venv, `pip install -e ".[tray]"`.
 4. `python -m local_docs_mcp.cli index` — migrates in place; IDs and FTS data preserved.
-5. Restart the tray; existing Goose extension keeps working.
+5. Restart the tray; the Local Chat MCP server keeps working — re-apply it with **⚙ Settings → MCP Servers → Save & Apply** in Local Chat to pick up the new code.
 
 ### Managing roots
 
