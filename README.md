@@ -1,4 +1,4 @@
-# Local Docs MCP v0.4.0
+# Local Docs MCP v0.4.1
 
 Fast, local, **multi-folder document search** for Windows using SQLite FTS5, PDF OCR (Tesseract), a tray app, and a standalone MCP server for Local Chat.
 
